@@ -1,6 +1,6 @@
-# Achievements · 1.0
+# Achievements · 1.0.1
 
-[Technical documentation](../README.md#documentation) · [Release 1.0](../CHANGELOG.md)
+[Technical documentation](../README.md#documentation) · [Release 1.0.1](../CHANGELOG.md)
 
 34 achievements are worth 535 points. The list follows the RetroAchievements set for the PlayStation game. The game itself checks the conditions, so no account or emulator is needed.
 
@@ -28,12 +28,12 @@
 | MISSION 4 POW RESCUER | Rescue all 23 prisoners in Mission 4. | 15 |
 | MISSION 5 POW RESCUER | Rescue all 15 prisoners in Mission 5. | 15 |
 | FINAL POW RESCUER | Rescue all 25 prisoners in the final mission. | 15 |
-| METAL SLUG DRIVER I | Clear Mission 1 inside the Metal Slug. | 5 |
-| METAL SLUG DRIVER II | Clear Mission 2 inside the Metal Slug. | 10 |
-| METAL SLUG DRIVER III | Clear Mission 3 inside the Metal Slug. | 10 |
-| METAL SLUG DRIVER IV | Clear Mission 4 inside the Metal Slug. | 10 |
-| METAL SLUG DRIVER V | Clear Mission 5 inside the Metal Slug. | 10 |
-| METAL SLUG DRIVER VI | Clear the final mission inside the Metal Slug. | 15 |
+| METAL SLUG DRIVER I | As player 1, beat the Mission 1 boss from inside the Metal Slug. | 5 |
+| METAL SLUG DRIVER II | As player 1, beat the Mission 2 boss from inside the Metal Slug. | 10 |
+| METAL SLUG DRIVER III | As player 1, beat the Mission 3 boss from inside the Metal Slug. | 10 |
+| METAL SLUG DRIVER IV | As player 1, beat the Mission 4 boss from inside the Metal Slug. | 10 |
+| METAL SLUG DRIVER V | As player 1, beat the Mission 5 boss from inside the Metal Slug. | 10 |
+| METAL SLUG DRIVER VI | As player 1, beat the final boss from inside the Metal Slug. | 15 |
 | MINIMALIST SOLDIER I | Clear Mission 1 without grenades or deaths. | 10 |
 | MINIMALIST SOLDIER II | Clear Mission 2 without grenades or deaths. | 15 |
 | MINIMALIST SOLDIER III | Clear Mission 3 without grenades or deaths. | 15 |
@@ -41,7 +41,7 @@
 | MINIMALIST SOLDIER V | Clear Mission 5 without grenades or deaths. | 20 |
 | MINIMALIST SOLDIER VI | Clear the final mission without grenades or deaths. | 25 |
 | HERO 3 | Finish Arcade Mission on Normal or higher without a continue. | 50 |
-| SPEED DEMON | Finish Arcade Mission on Hard or higher in under 18 minutes. | 50 |
+| SPEED DEMON | Finish Arcade Mission on Hard in under 18 minutes. | 50 |
 | COMBAT CADET | Reach 220 points in Combat School. | 10 |
 | LIEUTENANT COLONEL | Reach 660 points in Combat School. | 15 |
 | SUPER DEVIL | Reach 1,000 points in Combat School. | 25 |
@@ -53,6 +53,9 @@
 ## Rules
 
 - The mission counters follow player 1.
+- For METAL SLUG DRIVER, player 1 must be inside the tank when the boss falls. The automatic ejection afterward is normal. You can leave the tank earlier and get back in. A mission started from a saved game counts.
+- Version 1.0 could miss the unlock by checking after the ejection. If this happened to you, replay the mission in 1.0.1.
+- MINIMALIST SOLDIER fails for that mission if player 1 throws a grenade, loses a life or uses a continue.
 - HERO 3 and SPEED DEMON need a run that starts at Mission 1. A run started from a saved game does not count.
 - Autofire does not block achievements.
 - Infinite continues does not block achievements. Using a continue still ends the HERO 3 run.

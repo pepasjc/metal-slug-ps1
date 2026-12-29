@@ -54,15 +54,18 @@ static inline void ex1_fix_clear_all(void) {
 #define MS1_CONT_P2       (*(volatile u8  *)0x800100EEu) /* P2 continues remaining */
 #define MS1_POW_P1        (*(volatile u16 *)0x800100F2u) /* P1 POWs rescued this mission */
 #define MS1_POW_P2        (*(volatile u16 *)0x800100F4u) /* P2 POWs rescued this mission */
-#define MS1_BOMBS_P1      (*(volatile u8  *)0x800100FEu) /* P1 grenades remaining */
+#define MS1_BOMBS_P1      (*(volatile u8  *)0x800181BCu) /* P1 grenade inventory */
+#define MS1_LIVE_LIVES    (*(volatile u8  *)0x800181A3u) /* Includes the current life */
+#define MS1_PLAYING       (*(volatile u8  *)0x800100BBu) /* Cleared before the boss ejects P1 */
+#define MS1_DIFFICULTY    (*(volatile u8  *)0x8001F213u) /* Easy 0, Normal 2, MVS 3, Hard 5 */
 #define MS1_LIVES_P1      (*(volatile u8  *)0x800106A0u) /* P1 lives (default = 2) */
 #define MS1_LIVES_P2      (*(volatile u8  *)0x800106A1u) /* P2 lives */
 #define MS1_P1_STATUS     (*(volatile u8  *)0x800106A8u) /* 1=active */
 #define MS1_P2_STATUS     (*(volatile u8  *)0x800106A9u) /* 1=active */
 #define MS1_PAUSE_ARCADE  (*(volatile u8  *)0x80017DBCu) /* 0xFF when Arcade paused */
 #define MS1_PAUSE_EXIT    (*(volatile u8  *)0x80017DBFu) /* write 0xFF to exit stage to title */
-#define MS1_OPT_LIVES     (*(volatile u8  *)0x8001F213u) /* default lives setting (2) */
-#define MS1_OPT_DIFF      (*(volatile u8  *)0x8001F214u) /* difficulty (4=Normal, 6+=Hard) */
+#define MS1_OPT_LIVES     (*(volatile u8  *)0x8001F213u) /* Legacy save logic uses the level byte here */
+#define MS1_OPT_DIFF      (*(volatile u8  *)0x8001F214u) /* Field stored by version 1.0, not the menu level */
 #define MS1_STOCK_SAVE    ((const volatile u8 *)0x8001F800u) /* stock 2KB progress block */
 
 /* Standard PsyQ PadRead(0) button masks */
@@ -353,6 +356,9 @@ SEC_EX1 u32 ms1_ex_mission_dispatch(u8 *task_s6) {
         0x80070A4Cu, /* Mission 6 */
     };
     MS1_PAUSE_EXIT = 0u;
+    /* A new Arcade dispatch, unlike a fade or a stage load, ends the old run. */
+    g_ms1_ex.prev_stage = 0xFFu;
+    g_ms1_ex.run_active = 0u;
     if (!g_ms1_ex.load_pending) return 0u;
     g_ms1_ex.load_pending = 0u;
     const struct ex_mc_slot *sl = ex_mc_slot_ptr(&g_ms1_ex.mc, g_ms1_ex.active_slot);
@@ -745,7 +751,7 @@ void ms1_draw_popup(void) {
 /* =========================================================================
  * RetroAchievements Live Evaluation Engine (34 achievements, 535 pts)
  * ========================================================================= */
-SEC_EX1 static void ms1_award_mission_clear(u8 cleared_slot, int allow_flush) {
+SEC_EX1 static void ms1_award_mission_clear(u8 cleared_slot) {
     if (cleared_slot > 5u) return;
     u8 cleared_m = ms1_slot_to_mission[cleared_slot];
 
@@ -773,18 +779,13 @@ SEC_EX1 static void ms1_award_mission_clear(u8 cleared_slot, int allow_flush) {
     }
 
     /* 25: Hero 3 (Beat Mission 6 on Normal+ without continues!) */
-    if (cleared_m == 5u && g_ms1_ex.run_active && g_ms1_ex.run_no_cont && MS1_OPT_DIFF >= 4u) {
+    if (cleared_m == 5u && g_ms1_ex.run_active && g_ms1_ex.run_no_cont && MS1_DIFFICULTY >= 2u) {
         ex_ach_unlock(&g_ms1_ex, 25u, MS1_ACH_COUNT);
     }
 
     /* 26: Speed Demon (Beat Mission 6 on Hard in under 18 minutes = 32400 frames @ 30fps) */
-    if (cleared_m == 5u && g_ms1_ex.run_active && MS1_OPT_DIFF >= 6u && g_ms1_ex.run_frames < 32400u) {
+    if (cleared_m == 5u && g_ms1_ex.run_active && MS1_DIFFICULTY == 5u && g_ms1_ex.run_frames < 32400u) {
         ex_ach_unlock(&g_ms1_ex, 26u, MS1_ACH_COUNT);
-    }
-
-    /* Flush newly unlocked achievements ONLY at safe non-gameplay boundaries (zero live-combat stutter!) */
-    if (allow_flush && g_ms1_ex.mc_dirty) {
-        ms1_ex_mc_flush();
     }
 }
 
@@ -799,7 +800,7 @@ SEC_EX1 void ms1_ex_on_mission_complete(void) {
         u8 m = MS1_CUR_MISSION;
         if (m <= 5u) {
             g_ms1_ex.clear_latched = 1u;
-            ms1_award_mission_clear(m, 0);
+            ms1_award_mission_clear(m);
         }
     }
 }
@@ -855,87 +856,64 @@ SEC_EX1 void ms1_ex_frame_tick(void) {
     u8 active = MS1_STG_ACTIVE;
     u8 cur_m = MS1_CUR_MISSION;
 
-    if (mode == 0u && active != 0u && cur_m <= 5u) {
-        /* Guarantee exact saved continues & default lives right on first live frame after LOAD GAME */
-        if (g_ms1_ex.save_just_loaded) {
-            const struct ex_mc_slot *sl = ex_mc_slot_ptr(&g_ms1_ex.mc, g_ms1_ex.active_slot);
-            g_ms1_ex.save_just_loaded = 0u;
-            MS1_CONT_P1 = sl->continues;
-            u8 def_l = MS1_OPT_LIVES;
-            if (def_l == 0u || def_l > 9u) def_l = 2u;
-            MS1_LIVES_P1 = def_l;
-            g_ms1_ex.run_active = 0u; /* loaded saves don't count as fresh 1CC/Speedrun from M1 */
-            g_ms1_ex.prev_cont = MS1_CONT_P1;
-            g_ms1_ex.prev_lives = def_l;
-            g_ms1_ex.prev_gren = MS1_BOMBS_P1;
-            g_ms1_ex.prev_stage = cur_m;
-            g_ms1_ex.stg_no_death = 1u;
-            g_ms1_ex.stg_no_gren = 1u;
-            g_ms1_ex.clear_latched = 0u;
-            g_ms1_ex.prev_pows = 0u;
-        } else if (cur_m != g_ms1_ex.prev_stage) {
-            /* New mission started! */
-            if (g_ms1_ex.prev_stage <= 4u && cur_m == (u8)(g_ms1_ex.prev_stage + 1u) && !g_ms1_ex.clear_latched) {
-                ms1_award_mission_clear(g_ms1_ex.prev_stage, 0);
-            }
-            if (cur_m == 0u && g_ms1_ex.prev_stage == 0xFFu) {
+    if (mode == 0u && active && cur_m <= 5u && MS1_PLAYING && MS1_LIVE_LIVES != 0xFFu) {
+        u8 prev = g_ms1_ex.prev_stage;
+        if (cur_m != prev || g_ms1_ex.save_just_loaded) {
+            if (g_ms1_ex.save_just_loaded) {
+                const struct ex_mc_slot *sl = ex_mc_slot_ptr(&g_ms1_ex.mc, g_ms1_ex.active_slot);
+                g_ms1_ex.save_just_loaded = 0u;
+                MS1_CONT_P1 = sl->continues;
+                u8 def_l = MS1_OPT_LIVES;
+                MS1_LIVES_P1 = (def_l && def_l <= 9u) ? def_l : 2u;
+                g_ms1_ex.run_active = 0u;
+            } else if (cur_m == 0u && prev == 0xFFu) {
                 g_ms1_ex.run_active = 1u;
                 g_ms1_ex.run_no_cont = 1u;
                 g_ms1_ex.run_frames = 0u;
+            } else if (prev > 5u || !g_ms1_ex.clear_latched ||
+                       ms1_slot_to_mission[cur_m] != ms1_slot_to_mission[prev] + 1u) {
+                g_ms1_ex.run_active = 0u;
             }
             g_ms1_ex.prev_stage = cur_m;
             g_ms1_ex.stg_no_death = 1u;
             g_ms1_ex.stg_no_gren = 1u;
             g_ms1_ex.clear_latched = 0u;
-            g_ms1_ex.prev_lives = MS1_LIVES_P1;
+            g_ms1_ex.prev_lives = MS1_LIVE_LIVES;
             g_ms1_ex.prev_gren = MS1_BOMBS_P1;
             g_ms1_ex.prev_cont = MS1_CONT_P1;
             g_ms1_ex.prev_pows = 0u;
-            g_ms1_in_slug = 0u;
         }
 
-        /* Track elapsed run time, deaths, grenades, continues, and peak POWs */
-        if (g_ms1_ex.run_active) g_ms1_ex.run_frames++;
+        /* A fade can toggle STG_ACTIVE before the tally. Keep the final
+         * playable sample until the results hook consumes it. */
+        if (!g_ms1_ex.clear_latched) {
+            if (g_ms1_ex.run_active) g_ms1_ex.run_frames++;
+            u8 lives = MS1_LIVE_LIVES;
+            u8 gren = MS1_BOMBS_P1;
+            u8 cont = MS1_CONT_P1;
+            if (lives < g_ms1_ex.prev_lives) g_ms1_ex.stg_no_death = 0u;
+            /* On spawn the inventory changes from 0xFF to 10 after lives are set. */
+            if (g_ms1_ex.prev_gren != 0xFFu && gren < g_ms1_ex.prev_gren)
+                g_ms1_ex.stg_no_gren = 0u;
+            g_ms1_ex.prev_lives = lives;
+            g_ms1_ex.prev_gren = gren;
+            if (cont < g_ms1_ex.prev_cont) {
+                g_ms1_ex.run_no_cont = 0u;
+                g_ms1_ex.stg_no_death = 0u;
+            }
+            /* Count a spent credit before replenishing the two Arcade pools. */
+            if (g_ms1_ex.mc.opt_infinite_continues) {
+                MS1_CONT_P1 = MS1_CONT_P2 = cont = 5u;
+            }
+            g_ms1_ex.prev_cont = cont;
 
-        u8 lives = MS1_LIVES_P1;
-        if (lives < g_ms1_ex.prev_lives) {
-            g_ms1_ex.stg_no_death = 0u;
+            u32 pows = (u32)MS1_POW_P1;
+            if (pows > g_ms1_ex.prev_pows) {
+                g_ms1_ex.prev_pows = pows;
+                if (pows >= 10u) ex_ach_unlock(&g_ms1_ex, 6u, MS1_ACH_COUNT);
+            }
+            g_ms1_in_slug = *(const volatile u8 *)0x800181BEu == 2u;
         }
-        g_ms1_ex.prev_lives = lives;
-
-        u8 gren = MS1_BOMBS_P1;
-        if (gren < g_ms1_ex.prev_gren) {
-            g_ms1_ex.stg_no_gren = 0u;
-        }
-        g_ms1_ex.prev_gren = gren;
-
-        u8 cont = MS1_CONT_P1;
-        if (cont < g_ms1_ex.prev_cont) {
-            g_ms1_ex.run_no_cont = 0u;
-            g_ms1_ex.stg_no_death = 0u;
-        }
-        /* Count a spent credit before replenishing the two Arcade pools. */
-        if (g_ms1_ex.mc.opt_infinite_continues) {
-            MS1_CONT_P1 = MS1_CONT_P2 = cont = 5u;
-        }
-        g_ms1_ex.prev_cont = cont;
-
-        u32 pows = (u32)MS1_POW_P1;
-        if (pows > g_ms1_ex.prev_pows) {
-            g_ms1_ex.prev_pows = pows;
-            if (pows >= 10u) ex_ach_unlock(&g_ms1_ex, 6u, MS1_ACH_COUNT);
-        }
-
-        /* 0x800181BE is 2 while P1 rides the Metal Slug and 0 on foot. */
-        g_ms1_in_slug = *(const volatile u8 *)0x800181BEu != 0u;
-    } else if (active == 0u) {
-        /* Back on menu / ending: if we just exited Mission 6 to ending, award M6 clear */
-        if (g_ms1_ex.prev_stage == 5u && !g_ms1_ex.clear_latched && mode == 0u) {
-            g_ms1_ex.clear_latched = 1u;
-            ms1_award_mission_clear(5u, 1);
-        }
-        g_ms1_ex.prev_stage = 0xFFu;
-        g_ms1_ex.run_active = 0u;
     }
 
     /* 4. Combat School & Another Story milestones (checked via stock save block 0x8001F800) */

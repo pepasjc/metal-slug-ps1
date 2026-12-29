@@ -1,6 +1,6 @@
-# Verifying the 1.0 release
+# Verifying the 1.0.1 release
 
-[Technical documentation](../README.md#documentation) · [Release 1.0](../CHANGELOG.md)
+[Technical documentation](../README.md#documentation) · [Release 1.0.1](../CHANGELOG.md)
 
 ## Contents
 
@@ -20,10 +20,18 @@ Compare the SHA-1 of the input and output with the [table](../README.md#hashes).
 | Layer | Passed | Failed | Skipped | What it covers |
 | --- | ---: | ---: | ---: | --- |
 | Unit | 199 | 0 | 0 | Codecs, scripts, packing and sound tools |
-| Build | 225 | 0 | 0 | Disc contents, every strip and slot, memory limits and linked code |
-| Emulator scenarios | 113 | 0 | 0 | Missions, map changes, menus, saves, achievements and both endings |
+| Build | 251 | 0 | 0 | Disc contents, every strip and slot, memory limits and linked code |
+| Emulator scenarios | 119 | 0 | 0 | Missions, map changes, menus, saves, achievements and both endings |
 
 ## Hardware runs
+
+### Version 1.0.1
+
+On December 29, 2026, the Japanese disc booted on the standard MiSTer PSX core with 2 MB and 8 MB. On the debug core, the test played Mission 1 in Full on both configurations. It replenished lives and triggered the results screen after about 30 seconds of play in each of Missions 2 to 6. All six results counted in order and the game remembered the continue spent in Mission 1.
+
+A separate 2 MB run in Optimal reached the first boss inside the tank. The test replenished tank health during the fight. The game ejected the driver and awarded Metal Slug Driver I for 5 points. The test checked the popup against the expected pixels.
+
+### Version 1.0
 
 MiSTer with the PSX core, 21 December 2026, Japanese version. A driver sent controller input and played all six missions to the credits, once with 2 MB and once with 8 MB. Both runs used Arcade Frames Full and infinite continues. They ran a build from the day before the release (SHA-1 `7651cfe28253083179e36d13e0f2ac26439571ff`). The release makes the arcade effects and the announcer directly from the sound ROMs, where that build used recordings. This changed the sound banks and moved some files by one sector.
 

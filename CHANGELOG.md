@@ -1,5 +1,12 @@
 # Metal Slug Restored
 
+## 1.0.1 · December 29, 2026
+
+- Metal Slug Driver I to VI check whether player 1 is inside the tank when the boss falls. The automatic ejection no longer cancels the unlock.
+- Minimalist Soldier I to VI check for grenades, lost lives and continues during each mission.
+- Hero 3 tracks continues across all six missions, including when Infinite Continues is on.
+- Speed Demon counts gameplay time across all six missions on Hard. The limit is under 18 minutes.
+
 ## 1.0 · December 22, 2026
 
 First release for the Japanese PlayStation disc, SLPS-00950.

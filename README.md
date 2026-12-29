@@ -1,10 +1,12 @@
-# Metal Slug Restored 1.0
+# Metal Slug Restored 1.0.1
 
-This patch for the Japanese PlayStation version of Metal Slug restores arcade animation, removes the loads inside missions and shows button presses one game frame sooner. One disc supports 2 MB and 8 MB consoles, in Japanese or English. [Official trailer](https://youtu.be/o-qwhZsi7Lc)
+This patch for the Japanese PlayStation version of Metal Slug restores arcade animation, removes mid-mission loads on the default settings and shows button presses one game frame sooner. One disc supports 2 MB and 8 MB consoles, in Japanese or English. [Official trailer](https://youtu.be/o-qwhZsi7Lc)
+
+Version 1.0.1 fixes [14 Arcade Mission achievements](docs/achievements.md#rules). If you missed Metal Slug Driver I, replay Mission 1 and defeat the boss inside the tank. The game can eject you afterward without canceling the unlock.
 
 ## How to patch
 
-1. [Open the builder](https://pepasjc.github.io/metal-slug-ps1/) or [download Metal-Slug-Restored-v1.0.html](https://github.com/pepasjc/metal-slug-ps1/releases/download/v1.0/Metal-Slug-Restored-v1.0.html) and open it in a desktop browser. The downloaded page works offline. Both inputs stay on your computer.
+1. [Open the builder](https://pepasjc.github.io/metal-slug-ps1/) or [download Metal-Slug-Restored-v1.0.1.html](https://github.com/pepasjc/metal-slug-ps1/releases/download/v1.0.1/Metal-Slug-Restored-v1.0.1.html) and open it in a desktop browser. The downloaded page works offline. Both inputs stay on your computer.
 2. Select the BIN of the Japanese disc (SLPS-00950, Redump) and the arcade set `mslug.zip`, or the NeoSD image `mslug.neo`. Leave the ZIP compressed. The builder checks both.
 3. Choose the game language. Japanese is preselected in Japan and English everywhere else.
 4. Build the disc, then download and extract the ZIP. It contains the patched BIN and its CUE. Keep both filenames unchanged.
@@ -25,20 +27,19 @@ Change this setting under **EX OPTIONS** on the title menu.
 
 ## Known issues
 
-- Busy fights can drop below 30 fps. The lowest mission average on MiSTer was 28.26 fps, in Mission 1 with 2 MB Full.
-- The complete [hardware runs](docs/testing.md#hardware-runs), on MiSTer and on a PlayStation with PSIO, used earlier builds of 1.0. The release image runs on PS2 and PS3. The English version was also finished on hardware.
+Busy fights can drop below 30 fps.
 
 ## Hashes
 
 | BIN | SHA-1 |
 | --- | --- |
 | Metal Slug (Japan) | `9b31d46b5d1ab9086e391545c8b309a99f3399ca` |
-| Metal Slug (Japan) [Restored v1.0] | `c189a225884f2acb54654097b6e3d684a574b2f1` |
-| Metal Slug (Japan) [Restored v1.0] [English] | `c1ca5e6c1466392f1d9fc1d9a3cee8ba36809c3c` |
+| Metal Slug (Japan) [Restored v1.0.1] | `34263f7aaa8f798b138141fc6a0733f56778ad61` |
+| Metal Slug (Japan) [Restored v1.0.1] [English] | `c1b472e98541024f805125aca41b30b067adc715` |
 
-Builder SHA-256 `f32aabd820a04cdbec9d2a649c36964c92997eacfab5b80886cb1ef77c4bdafb`
+Builder SHA-256 `5149d0826dc6674f0f8ce896b38108136c6c434fd9ea628acb5179eadfebec03`
 
-[Disc setup and troubleshooting](SETUP.md) · [Release notes](RELEASE_NOTES.md) · [Changes in 1.0](CHANGELOG.md)
+[Disc setup and troubleshooting](SETUP.md) · [Release notes](RELEASE_NOTES.md) · [Changes in 1.0.1](CHANGELOG.md)
 
 ## Documentation
 
